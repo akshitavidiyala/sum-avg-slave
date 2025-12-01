@@ -1,25 +1,29 @@
 pipeline {
-    agent { label 'sum-slave' }  // this will be the label of your Jenkins slave node
+    agent { label 'sum-slave' }   // runs on your slave node
 
     stages {
         stage('Checkout') {
             steps {
-                // Get code from GitHub (configured in Jenkins job as SCM)
+                // Pull code from your GitHub repo (SCM is configured in Jenkins job)
                 checkout scm
             }
         }
 
         stage('Run in Docker Container') {
             steps {
-                script {
-                    echo "Running sum_avg.py inside Docker container on slave node..."
+                echo "Running sum_avg.py inside Docker container on slave node using docker CLI..."
 
-                    docker.image('python:3.12-slim').inside {
-                        sh 'python sum_avg.py'
-                    }
-                }
+                // Run Python script inside a Docker container
+                sh '''
+                    docker run --rm \
+                      -v "$PWD":/app \
+                      -w /app \
+                      python:3.12-slim \
+                      python sum_avg.py
+                '''
             }
         }
     }
 }
+
 
